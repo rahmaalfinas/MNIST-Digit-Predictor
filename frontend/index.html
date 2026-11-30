@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digit Predictor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cute: {
+              pink: '#fce4ec',
+              purple: '#f3e5f5',
+              blue: '#e3f2fd',
+              green: '#e8f5e9',
+              yellow: '#fff8e1',
+              coral: '#fbe9e7',
+            }
+          },
+          borderRadius: {
+            'xl': '1rem',
+            '2xl': '1.5rem',
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-gradient-to-br from-cute-pink via-cute-purple to-cute-blue min-h-screen">
+  <div class="max-w-2xl mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-center text-gray-700 mb-2">
+      ✨ Digit Predictor ✨
+    </h1>
+    <p class="text-center text-gray-500 mb-8">
+      Draw a digit or upload an image — I'll guess what it is!
+    </p>
+
+    <div class="bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg p-6 mb-6">
+      <!-- Mode Toggle -->
+      <div class="flex justify-center gap-4 mb-6">
+        <button id="draw-tab" class="tab-btn px-6 py-2 rounded-xl font-medium transition-all">✏️ Draw</button>
+        <button id="upload-tab" class="tab-btn px-6 py-2 rounded-xl font-medium transition-all">📁 Upload</button>
+      </div>
+
+      <!-- Canvas Mode -->
+      <div id="canvas-mode" class="flex flex-col items-center gap-4">
+        <canvas id="draw-canvas" width="280" height="280"
+          class="border-2 border-gray-200 rounded-xl cursor-crosshair shadow-sm bg-white">
+        </canvas>
+        <div class="flex gap-3">
+          <button id="clear-btn" class="px-5 py-2 rounded-xl bg-cute-yellow text-gray-600 font-medium hover:shadow-md transition-all">🗑 Clear</button>
+          <button id="predict-btn" class="px-6 py-2 rounded-xl bg-cute-green text-gray-700 font-medium hover:shadow-md transition-all">🔮 Predict</button>
+        </div>
+      </div>
+
+      <!-- Upload Mode (hidden by default) -->
+      <div id="upload-mode" class="hidden flex flex-col items-center gap-4">
+        <div id="upload-zone" class="w-full max-w-xs h-48 border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center cursor-pointer hover:border-cute-blue transition-all bg-white/50">
+          <div class="text-center text-gray-400">
+            <div class="text-4xl mb-2">📤</div>
+            <p>Click to upload an image</p>
+            <p class="text-sm">PNG or JPEG</p>
+          </div>
+        </div>
+        <input type="file" id="file-input" accept="image/png,image/jpeg" class="hidden">
+        <div id="upload-preview" class="hidden">
+          <img id="preview-img" class="w-40 h-40 object-contain border-2 border-gray-200 rounded-xl bg-white">
+        </div>
+        <button id="upload-predict-btn" class="px-6 py-2 rounded-xl bg-cute-green text-gray-700 font-medium hover:shadow-md transition-all hidden">🔮 Predict</button>
+        <p id="upload-error" class="text-red-400 text-sm hidden"></p>
+      </div>
+    </div>
+
+    <!-- Result Card -->
+    <div id="result-card" class="hidden bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg p-6 mb-6 text-center transition-all">
+      <div id="loading-spinner" class="hidden">
+        <div class="animate-pulse space-y-3">
+          <div class="text-4xl">🔮</div>
+          <p class="text-gray-500">Thinking...</p>
+        </div>
+      </div>
+      <div id="result-content" class="hidden">
+        <p class="text-gray-500 text-sm mb-1">I think this is...</p>
+        <div id="prediction-digit" class="text-7xl font-bold text-gray-700 mb-2"></div>
+        <div id="confidence-bar" class="w-full bg-gray-100 rounded-full h-3 overflow-hidden">
+          <div id="confidence-fill" class="h-full rounded-full transition-all duration-500 ease-out"></div>
+        </div>
+        <p id="confidence-text" class="text-gray-400 text-sm mt-1"></p>
+        <p id="latency-text" class="text-gray-300 text-xs mt-2"></p>
+      </div>
+      <div id="error-content" class="hidden">
+        <div class="text-4xl mb-2">😅</div>
+        <p id="error-text" class="text-gray-500"></p>
+        <button id="retry-btn" class="mt-3 px-5 py-2 rounded-xl bg-cute-coral text-gray-600 font-medium hover:shadow-md transition-all">🔄 Retry</button>
+      </div>
+    </div>
+
+    <!-- History Panel (P3) -->
+    <div id="history-panel" class="hidden bg-white/80 backdrop-blur-sm rounded-2xl shadow-lg p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="text-lg font-semibold text-gray-600">📜 Prediction History</h2>
+        <button id="clear-history-btn" class="text-sm text-gray-400 hover:text-gray-600 transition-colors">Clear all</button>
+      </div>
+      <div id="history-list" class="space-y-2 max-h-80 overflow-y-auto"></div>
+      <p id="history-empty" class="text-center text-gray-400 text-sm py-4">No predictions yet — draw something! ✏️</p>
+    </div>
+  </div>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
